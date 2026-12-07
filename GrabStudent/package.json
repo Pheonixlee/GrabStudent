@@ -1,0 +1,15 @@
+{
+  "name": "student-grab-selangor",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Student ride requests and dispatch for Selangor",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server/start.cjs",
+    "test": "node --test test/workflows.test.cjs",
+    "admin": "node tools/admin.cjs",
+    "backup": "node tools/backup.cjs"
+  }
+}

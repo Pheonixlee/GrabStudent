@@ -1,0 +1,7 @@
+data/*
+!data/.keep
+.env
+node_modules/
+*.log
+backups/
+

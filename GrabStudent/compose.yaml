@@ -1,0 +1,44 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 8787
+      PUBLIC_ORIGIN: https://${SITE_DOMAIN:?Set your real hostname in .env}
+      TRUST_PROXY: "1"
+      SCHOOL_DOMAINS: ${SCHOOL_DOMAINS:-siswa.ukm.edu.my,ukm.edu.my,hctm.ukm.edu.my,htabtar.edu.my,permatapintar.ukm.edu.my}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    volumes:
+      - ride_data:/app/data
+      - ride_backups:/app/backups
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks: [rides]
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set your real hostname in .env}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls_data:/data
+      - tls_config:/config
+    networks: [rides]
+networks:
+  rides: {}
+volumes:
+  ride_data: {}
+  ride_backups: {}
+  tls_data: {}
+  tls_config: {}
